@@ -1,0 +1,42 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta http-equiv="Cache-Control" content="no-cache">
+  <title>discrd-t</title>
+  <style>
+    body {
+      margin: 0;
+      min-height: 100vh;
+      display: grid;
+      place-items: center;
+      background: #0f1419;
+      color: #e8eef4;
+      font-family: sans-serif;
+    }
+  </style>
+</head>
+<body>
+  <p id="status">Opening the discrd-t report…</p>
+  <script>
+    async function openReport() {
+      const status = document.getElementById("status");
+      const token = new URLSearchParams(location.search).get("token") || "";
+      try {
+        const response = await fetch("current.json?ts=" + Date.now(), { cache: "no-store" });
+        const data = await response.json();
+        if (!data.url) {
+          throw new Error("missing url");
+        }
+        const target = data.url.replace(/\/$/, "") + "/" + (token ? "?token=" + encodeURIComponent(token) : "");
+        location.replace(target);
+      } catch (error) {
+        status.textContent = "The report is starting. This page will retry in a few seconds.";
+        setTimeout(openReport, 3000);
+      }
+    }
+    openReport();
+  </script>
+</body>
+</html>
